@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Manrope:wght@400;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif", serif;
+  --font-sans: "Manrope", sans-serif;
+
+  --color-penthouse-gold: #D4AF37;
+  --color-penthouse-bg: #0A0A0A;
+  --color-penthouse-surface: #121212;
+  --color-penthouse-surface-high: #1a1a1a;
+  --color-penthouse-text: #FFFFFF;
+  --color-penthouse-text-muted: #A0A0A0;
+
+  --spacing-section-gap: 120px;
+  --spacing-margin-edge: 40px;
+}
+
+@layer base {
+  body {
+    @apply bg-penthouse-bg text-penthouse-text font-sans selection:bg-penthouse-gold selection:text-black;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif font-black uppercase;
+  }
+}
+
+.glass-panel {
+  background: rgba(18, 18, 18, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

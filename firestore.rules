@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mdaziz01092004@gmail.com'
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidReservation(data) {
+      let requiredFields = ['date', 'time', 'guests', 'phone', 'requests', 'status', 'createdAt', 'userId', 'userEmail'];
+      return data.keys().hasAll(requiredFields) 
+        && data.keys().size() == requiredFields.size()
+        && data.date is string && data.date.size() <= 64
+        && data.time is string && data.time.size() <= 32
+        && data.guests is int && data.guests >= 1 && data.guests <= 10
+        && data.phone is string && data.phone.size() <= 32
+        && data.requests is string && data.requests.size() <= 1000
+        && data.status in ['pending', 'confirmed', 'cancelled']
+        && data.createdAt == request.time
+        && data.userId == request.auth.uid
+        && data.userEmail is string && data.userEmail.size() <= 128;
+    }
+
+    // --- Resources ---
+    match /reservations/{reservationId} {
+      allow create: if isVerified() 
+        && isValidId(reservationId)
+        && isValidReservation(incoming())
+        && incoming().status == 'pending';
+
+      allow get: if isVerified() 
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow list: if isVerified() 
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow update: if isVerified() 
+        && (
+          isAdmin() || 
+          (
+            existing().userId == request.auth.uid &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+  }
+}

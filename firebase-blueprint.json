@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table reservation at Penthouse Bar",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "ISO date string" },
+        "time": { "type": "string", "description": "Reserved time slot" },
+        "guests": { "type": "integer", "description": "Number of guests" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "requests": { "type": "string", "description": "Special dietary or table requests" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" }
+      },
+      "required": ["date", "time", "guests", "phone", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Collection of all table reservations"
+    }
+  }
+}
